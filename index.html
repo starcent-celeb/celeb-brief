@@ -78,12 +78,56 @@
   .status{font-size:12px;color:var(--accent);min-height:16px;margin-top:6px}
   .meta{font-size:12px;color:var(--muted);margin-top:8px}
   .topbar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:10px}
+
+  .btn-save{background:var(--accent);color:#fff}
+  .btn-save[disabled]{opacity:.6;cursor:default}
+  .savednote{font-size:12px;color:var(--muted);margin-top:4px}
+  .sect{max-width:1640px;margin:0 auto;padding:0 24px 28px}
+  .sect .card{padding:16px 18px}
+  .sect h2{margin:0 0 4px;font-size:17px}
+  .sect .sub{margin:0 0 12px;color:var(--muted);font-size:13px}
+  .rfil{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .rfil input[type=search]{font:inherit;padding:8px 12px;border:1px solid #e0ddd5;border-radius:999px;background:#fcfbf9;width:min(280px,100%)}
+  .rfil .cnt{margin-left:auto;color:var(--muted);font-size:12.5px}
+  .scroll{overflow-x:auto}
+  table.rq,table.rec{border-collapse:collapse;width:100%;font-size:13px}
+  table.rq th,table.rec th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.rq td,table.rec td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.rq tr.open > td{background:#f7fbf9}
+  table.rq td.b{font-weight:600}
+  td.num,th.num{text-align:right;white-space:nowrap}
+  table.rec td.nm{font-weight:600;white-space:nowrap}
+  table.rec td.nm a{color:var(--ink)}
+  table.rec td.why{min-width:220px;color:#3d3c39}
+  table.rec .flag{color:#b45309;font-size:12px;margin-top:2px}
+  table.rec tr.clash td{background:#fff8ee}
+  .ref{font-size:10.5px;background:var(--soft);color:var(--accent);border-radius:6px;padding:1px 5px;font-weight:600}
+  .rqsug{padding:6px 4px 14px}
+  .rqsug .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 8px}
+  .mini{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+  .mini:hover{background:#f6f5f1}
+  .mini.dan{color:#b42318}
+  .muted{color:var(--muted)}
+  select.st{padding:4px 24px 4px 8px;font-size:12.5px;border-radius:8px}
+  .pill{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;background:#f0eee8;color:#5b5a55;white-space:nowrap}
+  .pill.v2{background:var(--soft);color:var(--accent)}
+  .sugtop{font-size:12.5px;color:var(--ink);margin-top:10px;line-height:1.5}
+  .sugtop b{color:var(--accent)}
+  .mode{display:flex;gap:6px;margin:6px 0 0}
+  .mode a{font-size:12.5px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:#fff}
+  .mode a.on{color:#fff;background:var(--accent);border-color:var(--accent)}
+
+  .mode{display:inline-flex;gap:0;margin:10px 0 2px;border:1px solid var(--soft-line);border-radius:12px;overflow:hidden;background:#fff}
+  .mode button{font:inherit;font-size:14px;font-weight:600;border:0;background:#fff;color:var(--muted);padding:10px 16px;cursor:pointer;min-height:44px}
+  .mode button + button{border-left:1px solid var(--soft-line)}
+  .mode button[aria-selected=true]{background:var(--accent);color:#fff}
+  .gh-hide{display:none!important}
 </style>
 </head>
 <body>
 <header>
   <h1>Celeb Requirement Brief</h1>
-  <p>13 questions. Tick the options next to each one, and the WhatsApp message builds on the right.</p>
+  <p id="intro"></p>
 </header>
 
 <div class="wrap">
@@ -105,46 +149,49 @@
       <div class="line"><div class="ql"><span class="n">3</span>Campaign medium</div>
         <div class="opts" data-g="medium" data-type="checkbox" data-opts="Only digital|TVC|ATL|BTL|Print|OOH|Radio"></div></div>
 
-      <div class="line"><div class="ql"><span class="n">4</span>Celeb age</div>
+      <div class="line"><div class="ql"><span class="n">4</span>Region</div>
+        <div class="opts"><span class="opts" data-g="region" data-type="radio" data-opts="Pan India|City|Others"></span><input type="text" id="regionTxt" class="oth" style="display:none;width:min(320px,100%)" placeholder="Which cities?"></div></div>
+
+      <div class="line"><div class="ql"><span class="n">5</span>Celeb age</div>
         <div class="opts"><span class="tag">Low</span><select id="ageLo"></select><span class="tag" style="margin-left:6px">High</span><select id="ageHi"></select><span class="tag" style="margin-left:6px">Leave blank for open</span></div></div>
 
-      <div class="line"><div class="ql"><span class="n">5</span>Celeb gender</div>
+      <div class="line"><div class="ql"><span class="n">6</span>Celeb gender</div>
         <div class="opts" data-g="gender" data-type="checkbox" data-opts="Male|Female"></div></div>
 
-      <div class="line"><div class="ql"><span class="n">6</span>Number of celebs needed</div>
+      <div class="line"><div class="ql"><span class="n">7</span>Number of celebs needed</div>
         <div class="opts" data-g="count" data-type="radio" data-opts="1|2|3|4|5+" data-other="e.g. 1M + 1F"></div></div>
 
-      <div class="line"><div class="ql"><span class="n">7</span>Deliverables</div>
+      <div class="line"><div class="ql"><span class="n">8</span>Deliverables</div>
         <div class="dcell">
           <div class="drows" id="items"></div>
           <input type="text" id="delExtra" class="extra" placeholder="Anything else (optional)">
         </div></div>
 
-      <div class="line"><div class="ql"><span class="n">8</span>Exclusivity</div>
+      <div class="line"><div class="ql"><span class="n">9</span>Exclusivity</div>
         <div class="opts" data-g="exReq" data-type="radio" data-opts="Yes|Open to discussion|Not required"></div></div>
 
-      <div class="line"><div class="ql"><span class="n">9</span>Duration</div>
+      <div class="line"><div class="ql"><span class="n">10</span>Duration</div>
         <div class="opts"><span class="opts" data-g="exDur" data-type="radio" data-opts="3 months|6 months|1 year|2 years"></span></div></div>
 
-      <div class="line"><div class="ql"><span class="n">10</span>Timelines</div>
+      <div class="line"><div class="ql"><span class="n">11</span>Timelines</div>
         <div class="stack">
           <div class="opts"><span class="tag">Shoot:</span><span class="opts" data-g="shootDate" data-type="radio" data-opts="This month|Next month" data-other="Date"></span></div>
           <div class="opts"><span class="tag">Posting / airing:</span><span class="opts" data-g="liveDate" data-type="radio" data-opts="This month|Next month" data-other="Date"></span></div>
         </div></div>
 
-      <div class="line"><div class="ql"><span class="n">11</span>Budget range</div>
+      <div class="line"><div class="ql"><span class="n">12</span>Budget range</div>
         <div class="opts">₹ <select id="budMin"></select> to <select id="budMax"></select>
           <span class="opts" data-g="budUnit" data-type="radio" data-opts="lakh|crore"></span>
           <label class="chip"><input type="checkbox" id="budGst">+ GST</label></div></div>
 
-      <div class="line"><div class="ql"><span class="n">12</span>Reference celebs</div>
+      <div class="line"><div class="ql"><span class="n">13</span>Reference celebs</div>
         <div class="stack">
           <div class="opts"><span class="tag">Tier:</span><span class="opts" data-g="tier" data-type="radio" data-opts="Prominent|A-list|Mid-tier|Emerging"></span></div>
           <div class="opts"><span class="tag">Type:</span><span class="opts" data-g="kind" data-type="checkbox" data-opts="South Indian actor|Bollywood actor|Regional actor|sportsperson|cricketer|TV personality|influencer"></span></div>
           <div class="opts" style="width:100%"><span class="tag">Reference:</span><input type="text" id="names" class="names" style="width:min(620px,100%)" placeholder="Names in mind, separated by commas"></div>
         </div></div>
 
-      <div class="line"><div class="ql"><span class="n">13</span>Shoot city</div>
+      <div class="line" id="locLine"><div class="ql"><span class="n">14</span>Shoot city</div>
         <div class="opts" data-g="loc" data-type="radio" data-opts="Bengaluru|Chennai|Hyderabad|Kochi|Mumbai|Delhi NCR|Not applicable" data-other="Other city"></div></div>
 
     </div>
@@ -165,14 +212,35 @@
           <span id="waLabel">Share on WhatsApp</span>
         </a>
         <button type="button" class="btn btn-copy" id="copyBtn">Copy text</button>
+        <button type="button" class="btn btn-save gh-hide" id="saveBtn">Save to database</button>
       </div>
-      <div class="status" id="status"></div>
+      <div class="status" id="status"></div><div class="savednote gh-hide" id="savedNote">Not saved yet. Sending on WhatsApp saves it automatically.</div><div class="sugtop" id="sugTop"></div>
       <div class="meta">Labels use WhatsApp's *bold* format and show bold once sent. If the share button doesn't open, use Copy text and paste into WhatsApp.</div>
     </div>
   </aside>
 </div>
 
+<section class="sect" id="sugSect"><div class="card">
+  <h2>Suggested celebs for this brief</h2>
+  <p class="sub">Ranked from the Star × Brand master list on gender, age, type, tier, budget (est. annual licence fee), shoot city and existing deals in the same category. Tick the ones to put forward.</p>
+  <div class="rfil"><label class="chip"><input type="checkbox" id="incPicks" checked>Add ticked celebs to the WhatsApp message</label>
+    <button type="button" class="mini" id="sugCsv">Download table (CSV)</button><button type="button" class="mini" id="sugCopy">Copy table</button><span class="cnt" id="sugCnt"></span></div>
+  <div id="sugBox"><p class="muted">Loading the star list…</p></div>
+</div></section>
+<section class="sect gh-hide" id="reqSect"><div class="card">
+  <h2>Celeb requirements</h2>
+  <p class="sub">Every saved brief, newest first. Search a brand, then open its suggested celebs.</p>
+  <div class="rfil">
+    <input type="search" id="rqQ" placeholder="Search brand" aria-label="Search brand">
+    <select id="rqCat" aria-label="Category"><option value="">All categories</option></select>
+    <select id="rqSt" aria-label="Status"><option value="">All statuses</option><option>New</option><option>In progress</option><option>Proposal sent</option><option>Closed</option></select>
+    <span class="cnt" id="rqCnt"></span>
+  </div>
+  <div id="rqBox"><p class="muted">Connecting to the database…</p></div>
+</div></section>
+<script src="engine.js"></script>
 <script>
+let MODE = "suggest";
 const $ = id => document.getElementById(id);
 const form = $("f");
 const escA = s => s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
@@ -213,6 +281,18 @@ const DROWS = [
 $("items").innerHTML = DROWS.map(r=>`<div class="drow"><span class="dl">${r.label}</span>${r.items.map(it=>`<span class="qitem"><select id="q_${it.id}"><option value="">–</option>${it.qty.map(q=>`<option>${q}</option>`).join("")}${it.qty===N10?`<option value="__c">Custom…</option>`:""}</select>${it.qty===N10?`<input type="text" class="cust" id="c_${it.id}" placeholder="No." inputmode="numeric" style="display:none">`:""}${it.label}</span>`).join("")}${r.src ? `<span class="opts" style="margin-left:8px">${["Physical","AI","Either"].map(o=>`<label class="chip"><input type="radio" name="${r.id}Src" value="${o}">${o}</label>`).join("")}</span>` : ""}</div>`).join("")
   + `<div class="drow"><span class="dl">In-store</span><span class="opts" data-g="appear" data-type="radio" data-opts="Yes|No"></span></div>`;
 { const box = document.querySelector('[data-g="appear"]'); box.innerHTML = ["Yes","No"].map(o=>`<label class="chip"><input type="radio" name="appear" value="${o}">${o}</label>`).join(""); }
+const OLD_ITEMS = [
+  {id:"aiVid",  label:"AI videos",            modes:"AI Hybrid",          qty:["1","2","3","4","5","6","8","10"], per:true},
+  {id:"aiStat", label:"AI static creatives",  modes:"AI Hybrid",          qty:["as required","1","2","3","4","5","6","8","10"], per:true},
+  {id:"shoot",  label:"Shoot days",           modes:"Physical Hybrid",    qty:["Half day","1","1-2","2","3"]},
+  {id:"films",  label:"Videos",               modes:"Physical Hybrid",    qty:["1","2","3","4","5","6","8","10"]},
+  {id:"stat",   label:"Static creatives",     modes:"Physical Hybrid",    qty:["as required","1","2","3","4","5","6","8","10"]},
+  {id:"collab", label:"Social collaboration", modes:"AI Physical Hybrid", qty:null},
+  {id:"reels",  label:"Reels",                modes:"AI Physical Hybrid", qty:["1","2","3","4"]},
+  {id:"stories",label:"Stories",              modes:"AI Physical Hybrid", qty:["1","2","3","4","5"]},
+  {id:"appear", label:"In-store appearances", modes:"AI Physical Hybrid", qty:["quoted separately","1 included","2 included"]}
+];
+
 
 /* ---- budget dropdowns ---- */
 const buds = ["Open",1,2,3,5,8,10,12,15,18,20,25,30,40,50,60,70,75,80,90,100,150,200];
@@ -231,7 +311,7 @@ function compact(list){ // "1 month,3 months,6 months" -> "1, 3 & 6 months"
 }
 const rowParts = r => r.items.map(it=>{ let q=$("q_"+it.id).value; if (q==="__c"){ const c=$("c_"+it.id); q = c ? c.value.trim() : ""; } if(!q) return ""; return q==="Half day" ? "Half-day shoot" : `${q} ${q==="1"?it.one:it.many}`; }).filter(Boolean);
 
-/* ---- the lines ---- */
+/* ---- the 14 lines ---- */
 function deliverables(){
   const out = [];
   const SRC = {Physical:"Physical", AI:"AI", Either:"Physical or AI"}, groups = {}, order = [];
@@ -251,8 +331,21 @@ function age(){
   return "Open";
 }
 function gender(){ const g = picks("gender"); return g.length===2 ? "Male or Female" : (g[0] || "Any"); }
+function term(){
+  const t = picks("term"), a = picks("assoc"), subs = [];
+  if (t.length) subs.push(`Costing for: ${compact(t)}${t.length>1 ? " (please share each option)" : ""}`);
+  if (a.length) subs.push(`Overall duration: exploring ${compact(a)}`);
+  return subs.length ? {head:"", subs} : null;
+}
+function platform(){
+  const p = picks("plat");
+  if (p.includes("All platforms")) return "All platforms";
+  if (p.includes("Digital – platforms TBC")) return "Digital – platforms to be confirmed";
+  if (p.includes("All digital")) return "All digital platforms";
+  return p.length ? p.join(" / ") : "TBC";
+}
 function exclusivity(){
-  const r0 = picks("exReq")[0] || "Yes", r = r0;
+  const r0 = picks("exReq")[0] || "Yes", r = r0, d = picks("exDur")[0] || "", c = false;
   return r;
 }
 function exDuration(){
@@ -285,13 +378,23 @@ function reference(){
   if (names.length) subs.push(`Reference: ${names.join(", ")}`);
   return subs.length ? {head:"", subs} : "Open";
 }
-function shootCity(){ const l = pick("loc"); if (l) return l; return (!rowParts(DROWS[1]).length && rowParts(DROWS[0]).length) ? "Not applicable" : null; }
+function region(){
+  const r = picks("region")[0] || "", x = $("regionTxt").value.trim();
+  if (!r) return null;
+  if (r==="Pan India") return "Pan India";
+  if (r==="City") return x ? `City – ${x}` : "City-specific";
+  return x || "Others";
+}
+form.addEventListener("change",e=>{ if (e.target.name==="region") $("regionTxt").value=""; }, true);
+const hasShoot = () => rowParts(DROWS.find(r=>r.id==="shoot")).length>0;
+function shootCity(){ if (!hasShoot()) return null; return pick("loc") || null; }
 
 function build(){
   const rows = [
     ["Brand name", $("brand").value.trim() || "—"],
     ["Brand category", pick("category") || "—"],
     ["Campaign medium", join(picks("medium")) || null],
+    ["Region", region()],
     ["Celeb age", age()],
     ["Celeb gender", gender()],
     ["Number of celebs needed", pick("count") || "1"],
@@ -301,7 +404,8 @@ function build(){
     ["Timelines", timelines()],
     ["Budget range", budget()],
     ["Reference celebs", reference()],
-    ["Shoot city", shootCity()]
+    ["Shoot city", shootCity()],
+    ["Suggested celebs", (MODE==="suggest" && $("incPicks") && $("incPicks").checked && PICKS.length) ? PICKS.join(", ") : null]
   ].filter(r=>r[1]);
   const fmt = v => typeof v === "string" ? " " + v : (v.head ? " " + v.head : "") + v.subs.map(s=>"\n       • " + s.replace(/^([^:*\n]+):/, "*$1:*")).join("");
   return ["*Celeb Requirement Brief*", "", ...rows.map((r,i)=>`${i+1}. *${r[0]}:*${fmt(r[1])}`)].join("\n");
@@ -328,6 +432,7 @@ function render(){
   $("bubble").innerHTML = esc(msg).replace(/\*([^*\n]+)\*/g,"<b>$1</b>") + `<span class="time">${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")} ✓✓</span>`;
   updateWa(msg);
   save();
+  if (typeof afterRender==="function") afterRender();
 }
 
 /* ---- send to a specific WhatsApp number (default: Starcent) ---- */
@@ -371,7 +476,7 @@ function apply(d){
 }
 const GIRIAS = {
   checked:["category=Electronics & home appliances","medium=Only digital","gender=Male","gender=Female","count=1",
-           "appear=Yes","contentSrc=Either",
+           "appear=No","contentSrc=Either",
            "exReq=Yes","exCost",
            "budUnit=lakh","tier=Prominent","kind=South Indian actor","kind=sportsperson"],
   sel:{q_vid:"4",q_img:"5",q_pShoot:"2",q_pHrs:"",q_cReel:"1",q_cStory:"3",budMin:"70",budMax:"75"},
@@ -385,8 +490,8 @@ function restore(){ try{ const s = localStorage.getItem(KEY); if (s){ apply(JSON
 
 form.addEventListener("input", render);
 form.addEventListener("change", render);
-$("loadEx").onclick = ()=>{ apply(GIRIAS); flash("Girias example loaded"); };
-$("resetAll").onclick = ()=>{ apply(BLANK); flash("Fresh form — fill in your brief"); };
+$("loadEx").onclick = ()=>{ newDraft(); apply(GIRIAS); flash("Girias example loaded"); };
+$("resetAll").onclick = ()=>{ newDraft(); apply(BLANK); flash("Fresh form — fill in your brief"); };
 $("copyBtn").onclick = async ()=>{
   const msg = build();
   try{ await navigator.clipboard.writeText(msg); flash("Copied — paste it into WhatsApp"); }
@@ -398,6 +503,129 @@ $("copyBtn").onclick = async ()=>{
 };
 let tm; function flash(m){ $("status").textContent=m; clearTimeout(tm); tm=setTimeout(()=>$("status").textContent="",2800); }
 
+let PICKS=[];
+
+/* ===== database: save briefs, list them, suggest celebs ===== */
+const RKEY="celebBriefDoc";
+let curId=null; try{ curId=localStorage.getItem(RKEY)||null; }catch(e){}
+try{ PICKS=JSON.parse(localStorage.getItem("celebPicks")||"[]"); }catch(e){ PICKS=[]; }
+let DB=null, USER=null, ME=null, ALL=[], STARS=[], saving=null, savedSig="";
+function newDraft(){ curId=null; PICKS=[]; try{ localStorage.removeItem(RKEY); localStorage.setItem("celebPicks","[]"); }catch(e){} savedSig=""; $("savedNote").textContent="Not saved yet. Sending on WhatsApp saves it automatically."; }
+function briefData(){
+  return {brand:$("brand").value.trim(), category:pick("category"), medium:picks("medium"), ageLo:$("ageLo").value, ageHi:$("ageHi").value,
+    gender:picks("gender"), count:pick("count"), exReq:picks("exReq")[0]||"", exDur:picks("exDur")[0]||"", shoot:pick("shootDate"), live:pick("liveDate"),
+    budMin:$("budMin").value, budMax:$("budMax").value, budUnit:picks("budUnit")[0]||"lakh", gst:$("budGst").checked, budget:budget(),
+    tier:picks("tier")[0]||"", kind:picks("kind"), names:$("names").value.trim(), loc:shootCity()||"", region:region()||""};
+}
+async function saveBrief(why){
+  const b=briefData();
+  if (!b.brand){ $("savedNote").textContent="Add a brand name to save this brief."; return false; }
+  if (!DB){ $("savedNote").textContent="Couldn't reach the database — open this page from claude.ai while signed in."; return false; }
+  const sig=JSON.stringify([b,PICKS]);
+  if (sig===savedSig && curId){ $("savedNote").textContent="Saved ✓ (no changes since)"; return true; }
+  if (saving) await saving.catch(()=>{});
+  const now=new Date().toISOString();
+  const ex=curId?ALL.find(r=>r.id===curId):null;
+  const ref=curId?DB.collection("requirements").doc(curId):DB.collection("requirements").doc();
+  const data={...b, picks:PICKS.slice(), mode:MODE, msg:build(), snap:snapshot(), updatedAt:now, createdAt:(ex&&ex.createdAt)||now, by:(ex&&ex.by)||ME||null, status:(ex&&ex.status)||"New", via:why||"save"};
+  $("saveBtn").disabled=true;
+  saving=ref.set(data);
+  try{ await saving; curId=ref.id; savedSig=sig; try{ localStorage.setItem(RKEY,curId); }catch(e){}
+    $("savedNote").textContent="Saved to the requirements list ✓ "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); return true; }
+  catch(e){ $("savedNote").textContent = e&&e.code==="invalid_argument" ? "You can view this page but not save to it. Ask the owner for Contributor access." : e&&e.code==="quota_exceeded" ? "The database is full. Delete old briefs first." : "Couldn't save — try again."; return false; }
+  finally{ saving=null; $("saveBtn").disabled=false; }
+}
+$("saveBtn").onclick=()=>saveBrief("save");
+
+
+/* ---- suggestions for the brief being filled (suggest mode) ---- */
+let lastRecs=[];
+function afterRender(){
+  { const r=picks("region")[0]||"", rt=$("regionTxt"); rt.style.display = (r==="City"||r==="Others") ? "" : "none"; rt.placeholder = r==="Others" ? "Which region? e.g. South India, Maharashtra" : "Which cities? e.g. Mumbai, Pune"; }
+  { const ln=$("locLine"); if (ln) ln.style.display = hasShoot() ? "" : "none"; }
+  if (MODE!=="suggest" || !STARS.length) return;
+  lastRecs=CE.recommend(briefData(), STARS, 25);
+  $("sugBox").innerHTML=CE.tableHTML(lastRecs,{pick:true,picked:PICKS});
+  $("sugCnt").textContent=lastRecs.length+" suggestions · "+PICKS.length+" ticked";
+  const top=lastRecs.slice(0,3).map(r=>CE.esc(r.s.n)).join(", ");
+  $("sugTop").innerHTML = top ? "<b>Top suggestions:</b> "+top+(PICKS.length?"<br><b>Ticked:</b> "+PICKS.map(CE.esc).join(", "):"")+" <a href=\"#sugSect\">See all</a>" : "";
+}
+{
+  $("sugBox").addEventListener("change",e=>{ if(!e.target.classList.contains("pk")) return; const n=e.target.dataset.n;
+    PICKS = e.target.checked ? [...new Set([...PICKS,n])] : PICKS.filter(x=>x!==n);
+    try{ localStorage.setItem("celebPicks",JSON.stringify(PICKS)); }catch(e){} render(); });
+  $("incPicks").addEventListener("change",render);
+  $("sugCsv").onclick=()=>dlCsv(lastRecs, $("brand").value.trim()||"brief");
+  $("sugCopy").onclick=()=>copyTxt(CE.tsv(lastRecs),"Table copied — paste into Excel or Google Sheets");
+}
+let DL=null;
+async function dlCsv(recs,brand){
+  const name=("celeb-suggestions-"+brand).replace(/[^a-z0-9-]+/gi,"-").toLowerCase()+".csv";
+  try{ const url=URL.createObjectURL(new Blob(["\ufeff"+CE.csv(recs)],{type:"text/csv"})); const a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000); flash("Downloaded "+name); }
+  catch(e){ copyTxt(CE.tsv(recs),"Download not available here — table copied instead"); }
+}
+async function copyTxt(s,ok){ try{ await navigator.clipboard.writeText(s); flash(ok); }catch(e){ flash("Couldn't copy"); } }
+
+/* ---- requirements list ---- */
+const OPEN=new Set(); let NAMES={};
+function fmtD(s){ try{ return new Date(s).toLocaleDateString("en-GB",{day:"numeric",month:"short"})+" "+new Date(s).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }catch(e){ return ""; } }
+function renderReq(){
+  const E=CE.esc, q=CE.norm($("rqQ").value), c=$("rqCat").value, st=$("rqSt").value;
+  const cats=[...new Set(ALL.map(r=>r.category).filter(Boolean))].sort();
+  const cs=$("rqCat"), cv=cs.value; cs.innerHTML='<option value="">All categories</option>'+cats.map(x=>`<option>${E(x)}</option>`).join(""); cs.value=cv;
+  const rows=ALL.filter(r=>(!q||CE.norm(r.brand).includes(q))&&(!c||r.category===c)&&(!st||(r.status||"New")===st));
+  $("rqCnt").textContent=rows.length+" of "+ALL.length+" briefs";
+  if (!ALL.length){ $("rqBox").innerHTML='<p class="muted">No briefs saved yet. Fill the form and press Save or Send on WhatsApp.</p>'; return; }
+  if (!rows.length){ $("rqBox").innerHTML='<p class="muted">No briefs match. Clear the search or filters.</p>'; return; }
+  $("rqBox").innerHTML=`<div class="scroll"><table class="rq"><thead><tr><th>Saved</th><th>Brand</th><th>Category</th><th>Budget</th><th>Celeb</th><th>Type / tier</th><th>Shoot city</th><th>Filled by</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(r=>{
+    const who=r.by?(NAMES[r.by]||"Someone"):"—";
+    const celeb=[(r.gender||[]).length===2?"M/F":(r.gender||[])[0]||"Any", r.ageLo||r.ageHi?`${r.ageLo||"–"}–${r.ageHi||"–"} yrs`:"", r.count?r.count+" needed":""].filter(Boolean).join(" · ");
+    const open=OPEN.has(r.id);
+    let h=`<tr class="${open?"open":""}"><td class="num">${E(fmtD(r.updatedAt))}</td><td class="b">${E(r.brand)} </td><td>${E(r.category||"—")}</td><td>${E(r.budget||"Open")}</td><td>${E(celeb)}</td><td>${E([r.tier,(r.kind||[]).join(", ")].filter(Boolean).join(" · ")||"Open")}</td><td>${E(r.loc||"—")}</td><td>${E(who)}</td>
+      <td><select class="st" data-id="${E(r.id)}" aria-label="Status">${["New","In progress","Proposal sent","Closed"].map(s=>`<option ${s===(r.status||"New")?"selected":""}>${s}</option>`).join("")}</select></td>
+      <td style="white-space:nowrap"><button class="mini" data-a="sug" data-id="${E(r.id)}">${open?"Hide":"Suggested celebs"}</button> <button class="mini" data-a="load" data-id="${E(r.id)}">Open in form</button> <button class="mini dan" data-a="del" data-id="${E(r.id)}">Delete</button></td></tr>`;
+    if (open){
+      const recs=STARS.length?CE.recommend(r,STARS,25):[];
+      const picked=(r.picks||[]).length?`<div class="bar"><b>Picked when filled:</b> ${(r.picks||[]).map(E).join(", ")}</div>`:"";
+      h+=`<tr class="open"><td colspan="10"><div class="rqsug">${picked}<div class="bar"><b>Suggested celebs for ${E(r.brand)}</b><button class="mini" data-a="csv" data-id="${E(r.id)}">Download table (CSV)</button><button class="mini" data-a="copy" data-id="${E(r.id)}">Copy table</button><button class="mini" data-a="msg" data-id="${E(r.id)}">Copy WhatsApp brief</button></div>${STARS.length?CE.tableHTML(recs):'<p class="muted">Loading the star list…</p>'}</div></td></tr>`;
+    }
+    return h; }).join("")}</tbody></table></div>`;
+}
+["rqQ","rqCat","rqSt"].forEach(id=>$(id).addEventListener("input",renderReq));
+$("rqBox").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-a]"); if(!b) return; const r=ALL.find(x=>x.id===b.dataset.id); if(!r) return;
+  const a=b.dataset.a;
+  if (a==="sug"){ OPEN.has(r.id)?OPEN.delete(r.id):OPEN.add(r.id); renderReq(); }
+  else if (a==="csv") dlCsv(CE.recommend(r,STARS,25), r.brand);
+  else if (a==="copy") copyTxt(CE.tsv(CE.recommend(r,STARS,25)),"Table copied — paste into Excel or Google Sheets");
+  else if (a==="msg") copyTxt(r.msg||"","WhatsApp brief copied");
+  else if (a==="load"){ if(r.snap){ curId=r.id; PICKS=(r.picks||[]).slice(); try{ localStorage.setItem(RKEY,curId); localStorage.setItem("celebPicks",JSON.stringify(PICKS)); }catch(e){} apply(r.snap); savedSig=JSON.stringify([briefData(),PICKS]); $("savedNote").textContent="Editing the saved brief for "+r.brand+". Save to update it."; window.scrollTo({top:0,behavior:"smooth"}); } }
+  else if (a==="del"){ if (b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="Confirm delete"; setTimeout(()=>{ b.dataset.sure=""; b.textContent="Delete"; },4000); return; }
+    try{ await DB.collection("requirements").doc(r.id).delete(); if(curId===r.id) newDraft(); flash("Brief deleted"); }catch(err){ flash("Couldn't delete — you may not have access"); } }
+});
+$("rqBox").addEventListener("change",async e=>{
+  if(!e.target.classList.contains("st")) return; const id=e.target.dataset.id;
+  try{ await DB.collection("requirements").doc(id).update({status:e.target.value}); flash("Status updated"); }catch(err){ flash("Couldn't update status"); renderReq(); }
+});
+async function resolveNames(){
+  if(!USER) return; const ids=[...new Set(ALL.map(r=>r.by).filter(Boolean))]; if(!ids.length) return;
+  try{ const ps=await USER.profiles(ids); let ch=false; ids.forEach(id=>{ const n=(ps[id]&&ps[id].name)||"Someone"; if(NAMES[id]!==n){ NAMES[id]=n; ch=true; } }); if(ch) renderReq(); }catch(e){}
+}
+CE.stars().then(s=>{ STARS=s; afterRender(); renderReq(); });
+(async()=>{
+  if (typeof claude==="undefined") return;
+  try{ DB=await claude.use("db"); }catch(e){ DB=null; }
+  try{ USER=await claude.use("user"); if(USER) ME=await USER.id(); }catch(e){}
+  if(!DB){ $("rqBox").innerHTML='<p class="muted">The requirements list needs the database. Open this page on claude.ai while signed in.</p>'; return; }
+  const tm=setTimeout(()=>{ if(!ALL.length) $("rqBox").innerHTML='<p class="muted">The database is taking a while to answer. The list will appear when it connects.</p>'; },10000);
+  DB.collection("requirements").orderBy("updatedAt","desc").limit(500).onSnapshot(snap=>{
+    if(!snap.metadata.fromCache) clearTimeout(tm);
+    ALL=snap.docs.map(d=>({id:d.id,...d.data()})); renderReq(); resolveNames();
+  }, err=>{ clearTimeout(tm); $("rqBox").innerHTML='<p class="muted">Couldn\'t load the requirements list.</p>'; });
+})();
+
+
+$("intro").textContent="14 questions. Suggested celebs update below the form as you fill it in. Tick celebs to add them to the WhatsApp message.";
 if (!restore()) apply(GIRIAS);
 </script>
 </body>
