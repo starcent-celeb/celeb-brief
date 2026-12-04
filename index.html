@@ -515,7 +515,7 @@ function briefData(){
   return {brand:$("brand").value.trim(), category:pick("category"), medium:picks("medium"), ageLo:$("ageLo").value, ageHi:$("ageHi").value,
     gender:picks("gender"), count:pick("count"), exReq:picks("exReq")[0]||"", exDur:picks("exDur")[0]||"", shoot:pick("shootDate"), live:pick("liveDate"),
     budMin:$("budMin").value, budMax:$("budMax").value, budUnit:picks("budUnit")[0]||"lakh", gst:$("budGst").checked, budget:budget(),
-    tier:picks("tier")[0]||"", kind:picks("kind"), names:$("names").value.trim(), loc:shootCity()||"", region:region()||""};
+    tier:picks("tier")[0]||"", kind:picks("kind"), names:$("names").value.trim(), loc:shootCity()||"", region:region()||"", regionType:picks("region")[0]||"", regionTxt:$("regionTxt").value.trim(), collab:rowParts(DROWS.find(r=>r.id==="collab")).length>0};
 }
 async function saveBrief(why){
   const b=briefData();
@@ -627,6 +627,8 @@ CE.stars().then(s=>{ STARS=s; afterRender(); renderReq(); });
 
 $("intro").textContent="14 questions. Suggested celebs update below the form as you fill it in. Tick celebs to add them to the WhatsApp message.";
 if (!restore()) apply(GIRIAS);
+/* In-store always starts at No on page load; change it if needed */
+{ const no=form.querySelector('input[name="appear"][value="No"]'); if (no && !no.checked){ no.checked=true; render(); } }
 </script>
 </body>
 </html>

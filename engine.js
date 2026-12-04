@@ -38,6 +38,23 @@ window.CE = (function(){
     if (mn!=null && mx!=null && mn>mx) return [mx,mn];
     return [mn,mx];
   }
+  const CITY_LANG2 = [[/mumbai|pune|nagpur|nashik|thane|maharashtra/,"Marathi|Hindi"],[/bengaluru|bangalore|mysore|mysuru|mangalore|karnataka/,"Kannada"],[/chennai|coimbatore|madurai|tamil/,"Tamil"],
+    [/hyderabad|vizag|visakhapatnam|vijayawada|telangana|andhra/,"Telugu"],[/kochi|cochin|kerala|trivandrum|thiruvananthapuram|kozhikode|calicut/,"Malayalam"],
+    [/kolkata|calcutta|bengal/,"Bengali"],[/ahmedabad|surat|vadodara|gujarat/,"Gujarati|Hindi"],[/chandigarh|ludhiana|amritsar|punjab/,"Punjabi|Hindi"],[/bhubaneswar|odisha|orissa/,"Odia|Hindi"],
+    [/patna|bihar/,"Bhojpuri|Hindi"],[/delhi|ncr|gurgaon|gurugram|noida|lucknow|jaipur|indore|bhopal|kanpur|uttar pradesh|rajasthan|madhya pradesh|north india/,"Hindi"],
+    [/south india|south/,"Telugu|Tamil|Kannada|Malayalam"],[/east india|north ?east|assam|guwahati/,"Bengali|Hindi"],[/west india/,"Hindi|Marathi|Gujarati"]];
+  const AFFINITY = { // which star types a category usually works with
+    "Jewellery":["Film","Television","Creator"], "Fashion":["Film","Creator","Television"], "Beauty & personal care":["Film","Creator","Television"],
+    "Automobile":["Sport","Film"], "BFSI / Fintech":["Sport","Film"], "Real estate":["Film","Sport"], "Electronics & home appliances":["Film","Sport","Creator"],
+    "FMCG":["Film","Television","Sport"], "Food & beverage":["Film","Sport","Creator"], "Education":["Sport","Creator","Film"] };
+  function regionLangs(b){
+    const r = b.regionType||"", x = String(b.regionTxt||"").toLowerCase();
+    if (r==="Pan India") return {pan:true, langs:[]};
+    const langs = [];
+    for (const [re,l] of CITY_LANG2) if (re.test(x)) langs.push(...l.split("|"));
+    if (!langs.length && b.loc && CITY_LANG[b.loc]) return {pan:false, langs:[CITY_LANG[b.loc]], weak:true};
+    return {pan:false, langs:[...new Set(langs)]};
+  }
   function recommend(b, stars, limit){
     limit = limit || 25;
     const refs = String(b.names||"").split(/\n|,/).map(x=>norm(x.replace(/^\s*\d+[.)]\s*/,""))).filter(Boolean);
@@ -45,33 +62,59 @@ window.CE = (function(){
     const lo = b.ageLo?+b.ageLo:null, hi = b.ageHi?+b.ageHi:null;
     const [bmin,bmax] = budgetCr(b);
     const conf = CONFLICT[b.category];
-    const cityLang = CITY_LANG[b.loc];
     const tierWant = TIER_WANT[b.tier];
+    const reg = regionLangs(b);
+    const med = b.medium||[]; const mass = med.some(m=>/TVC|ATL|Print|OOH|Radio/.test(m)); const digital = med.includes("Only digital") || (!mass && med.length===0);
+    const aff = AFFINITY[b.category]||[];
+    // profile of the reference names: their languages and star types
+    const refStars = stars.filter(s=>refs.includes(norm(s.n)));
+    const refLang = new Set(refStars.map(s=>s.m)), refType = new Set(refStars.map(s=>s.c));
     const out = [];
     for (const s of stars){
       const isRef = refs.includes(norm(s.n));
-      // hard filters (reference names always pass)
-      if (!isRef){
-        if (genders.length===1 && s.g && s.g!==genders[0]) continue;
-        if (kinds.length && !kinds.some(k=>kindOk(s,k))) continue;
-        if (s.a!=null && ((lo!=null && s.a<lo) || (hi!=null && s.a>hi))) continue;
-        if (!s.t && s.f==null) continue; // no reach data at all
-      }
+      if (genders.length===1 && s.g && s.g!==genders[0]) continue;
+      if (kinds.length && !kinds.some(k=>kindOk(s,k))) continue;
+      if (s.a!=null && ((lo!=null && s.a<lo) || (hi!=null && s.a>hi))) continue;
+      if (!s.t && s.f==null) continue;
       let score = 0; const why = []; const flags = [];
-      if (isRef){ score += 40; why.push("Named as a reference"); }
-      if (tierWant){ if (tierWant.includes(s.t)){ score += 14; why.push("Matches tier"); } else if (s.t){ const d = Math.abs((TIER_RANK[s.t]||0) - (TIER_RANK[tierWant[0]]||0)); score += Math.max(0, 8-4*d); } }
-      else score += (TIER_RANK[s.t]||1)*2;
-      if (bmax!=null && s.v!=null){
-        if (s.v <= bmax && (bmin==null || s.v >= bmin*0.5)){ score += 14; why.push("Est. fee fits budget"); }
-        else if (s.v <= bmax*1.3){ score += 6; why.push("Est. fee close to budget"); }
-        else { score -= 10; flags.push("Est. fee above budget"); }
-      }
-      if (cityLang && s.m===cityLang){ score += 8; why.push(cityLang+" audience (shoot city)"); }
-      if (s.f!=null) score += Math.min(10, Math.log10(1+s.f)*6);
-      if (s.ag && s.ag.length){ score += 4; why.push("Reachable via "+s.ag.join(", ")); }
-      if (s.a==null && (lo!=null || hi!=null)) flags.push("Age not on file");
+      // 1. brand category
+      const all = [...(s.cur||[]), ...(s.past||[])];
       const clash = conf ? (s.cur||[]).filter(x=>conf.test(x)) : [];
-      if (clash.length){ score -= 25; flags.push("Already with "+clash.map(x=>x.split("|")[3]).join(", ")); }
+      const done = conf ? (s.past||[]).filter(x=>conf.test(x)) : [];
+      if (clash.length){ score -= 35; flags.push("Already with "+clash.map(x=>x.split("|")[3]).join(", ")); }
+      else if (done.length){ score += 12; why.push("Has done "+b.category.toLowerCase()+" before ("+done.map(x=>x.split("|")[3]).slice(0,2).join(", ")+")"); }
+      if (aff.length){ const k = aff.indexOf(s.c); if (k===0){ score += 8; } else if (k>0){ score += 5-k; } else score -= 4; }
+      // 2. region
+      if (reg.pan){
+        if (s.m==="Hindi"){ score += 10; why.push("Pan-India (Hindi) reach"); }
+        else if ((s.f||0) >= 15){ score += 8; why.push("Pan-India following"); }
+        else score -= 4;
+        if ((s.f||0) >= 5) score += 4;
+      } else if (reg.langs.length){
+        if (reg.langs.includes(s.m)){ score += reg.weak?7:16; why.push(s.m+" audience ("+(b.regionTxt||b.loc)+")"); }
+        else if (!reg.weak) score -= 6;
+      }
+      // 3. medium
+      const er = s.er!=null ? +s.er : null;
+      if (mass){ const r = TIER_RANK[s.t]||0; score += r>=4 ? 8 : r===3 ? 4 : 0; if (r>=4) why.push("Mass-media stature"); }
+      if (digital){ if (er!=null && er>=3){ score += 7; why.push("High engagement ("+er+"%)"); } else if (er!=null && er>=1) score += 3; }
+      if (b.collab){ if (!s.h){ score -= 10; flags.push("No Instagram handle on file"); } else score += 2; }
+      // 4. tier
+      if (tierWant){ if (tierWant.includes(s.t)){ score += 12; why.push("Matches tier"); } else if (s.t){ const d = Math.abs((TIER_RANK[s.t]||0) - (TIER_RANK[tierWant[0]]||0)); score += Math.max(-6, 6-5*d); } }
+      // 5. budget
+      if (bmax!=null && s.v!=null){
+        if (s.v <= bmax && (bmin==null || s.v >= bmin*0.4)){ score += 12; why.push("Est. fee fits budget"); }
+        else if (s.v < (bmin||0)*0.4){ score += 3; }
+        else if (s.v <= bmax*1.3){ score += 4; why.push("Est. fee close to budget"); }
+        else { score -= 14; flags.push("Est. fee above budget"); }
+      }
+      // 6. reach and access
+      if (s.f!=null) score += Math.min(8, Math.log10(1+s.f)*5);
+      if (s.ag && s.ag.length){ score += 3; why.push("Reachable via "+s.ag.join(", ")); }
+      if (s.a==null && (lo!=null || hi!=null)) flags.push("Age not on file");
+      // 7. references: a light nudge, plus stars similar to them
+      if (isRef){ score += 8; why.unshift("Your reference"); }
+      else if (refStars.length && refLang.has(s.m) && refType.has(s.c)) { score += 4; why.push("Similar to your references"); }
       out.push({s, score:Math.round(score*10)/10, why, flags, isRef});
     }
     out.sort((x,y)=>y.score-x.score);
